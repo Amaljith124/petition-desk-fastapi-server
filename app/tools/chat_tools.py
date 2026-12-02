@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from app.services.department_agent import DepartmentAgent
 from app.services.extraction_agent import ExtractionAgent
 from app.services.retriever import Retriever
-from app.tools.node_api import NodeApiTools
+from app.tools.node_api import NodeApiError, NodeApiTools
 from app.utils.text_util import content_type_from_key
 
 logger = logging.getLogger(__name__)
@@ -93,7 +93,14 @@ class ChatToolbox:
         return f"Petition submitted. Petition number: {self.petition_id}. It is now being read and routed to the right department."
 
     async def get_petition_status(self, petition_id: int, email: str) -> str:
-        info = await self.node.get_petition_status(petition_id, email)
+        try:
+            info = await self.node.get_petition_status(petition_id, email)
+        except NodeApiError as e:
+            logger.info("get_petition_status: no match [petition_id=%s]: %s", petition_id, e)
+            return (
+                "No petition was found for that number and email. Tell the visitor to check both, "
+                "and do not reveal anything about any petition."
+            )
         lines = [f"{h['date']}: {h['action']} {h['note']}".strip() for h in info["history"]]
         return f"Petition {info['petitionId']} is {info['status']}. Subject: {info['subject']}.\n" + "\n".join(lines)
 
