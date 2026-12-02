@@ -65,6 +65,8 @@ class ChatToolbox:
             return "\n\n---\n\n".join(sections)
 
     async def read_petition_image(self, cloud_key: str) -> str:
+        if not cloud_key.startswith("petitions/"):
+            return "Cannot read: that is not a valid image reference. Ask the visitor to attach the photo again."
         extraction = await ExtractionAgent(self.node).read_image(cloud_key)
         return (
             f"Subject: {extraction.subject}\nPetitioner: {extraction.petitioner_name}\n"
@@ -79,6 +81,11 @@ class ChatToolbox:
         )
 
     async def submit_petition(self, email: str, cloud_key: str) -> str:
+        if not cloud_key.startswith("petitions/"):
+            return (
+                "Cannot submit: that is not a valid image reference. Use the exact cloud_key from the visitor's "
+                "attachment message (it starts with 'petitions/'). If it is missing, ask the visitor to attach the photo again."
+            )
         self.petition_id = await self.node.create_petition(
             self.office_id, cloud_key, content_type_from_key(cloud_key), email
         )
