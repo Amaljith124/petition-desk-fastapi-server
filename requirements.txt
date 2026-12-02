@@ -1,0 +1,15 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-dotenv==1.2.4
+sqlalchemy==2.1.9
+asyncpg==0.32.0
+aiohttp==3.14.5
+pgvector==0.5.1
+langchain==1.5.2
+langchain-core==1.8.5
+langgraph==1.2.25
+langchain-google-genai==4.5.3
+google-genai==3.6.1
+greenlet==3.5.6
