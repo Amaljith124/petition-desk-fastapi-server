@@ -33,11 +33,11 @@ class Settings(BaseSettings):
 
     # ── LLM ──────────────────────────────────────────────
     GOOGLE_API_KEY: str = ""
-    PRIMARY_MODEL: str = "gemini-2.5-flash"
-    BACKUP_MODEL: str = "gemini-2.5-flash-lite"
-    EXTRACTION_MODEL: str = "gemini-2.5-flash"  # needs vision; keep the stronger model
-    DEPARTMENT_MODEL: str = "gemini-2.5-flash"
-    CHATBOT_MODEL: str = "gemini-2.5-flash"
+    PRIMARY_MODEL: str = "gemini-3.8-flash"
+    BACKUP_MODEL: str = "gemini-3.5-flash-lite"
+    EXTRACTION_MODEL: str = "gemini-3.8-flash"  # needs vision; keep the stronger model
+    DEPARTMENT_MODEL: str = "gemini-3.8-flash"
+    CHATBOT_MODEL: str = "gemini-3.8-flash"
     TEMPERATURE: float = 0.1
     MAX_TOKENS: int = 4096
     LLM_TIMEOUT_SECONDS: int = 90
