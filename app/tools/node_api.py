@@ -112,5 +112,6 @@ class NodeApiTools:
         )
         return data["petitionId"]
 
-    async def get_petition_status(self, petition_id: int, email: str) -> Dict[str, Any]:
+    async def get_petition_status(self, petition_id: Optional[int], email: str) -> Dict[str, Any]:
+        """petition_id None = list every petition of that email."""
         return await self._post("/petition/get-status", {"petitionId": petition_id, "email": email})

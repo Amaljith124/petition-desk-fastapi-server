@@ -39,7 +39,9 @@ class SubmitArgs(BaseModel):
 
 
 class StatusArgs(BaseModel):
-    petition_id: int = Field(..., description="Petition number the visitor was given.")
+    petition_id: Optional[int] = Field(
+        None, description="Petition number the visitor was given. Leave empty if they do not know it."
+    )
     email: str = Field(..., description="The email the petition was submitted with.")
 
 
@@ -92,7 +94,7 @@ class ChatToolbox:
         await self.node.fill_identity(self.session_id, email, None)
         return f"Petition submitted. Petition number: {self.petition_id}. It is now being read and routed to the right department."
 
-    async def get_petition_status(self, petition_id: int, email: str) -> str:
+    async def get_petition_status(self, email: str, petition_id: Optional[int] = None) -> str:
         try:
             info = await self.node.get_petition_status(petition_id, email)
         except NodeApiError as e:
@@ -101,6 +103,12 @@ class ChatToolbox:
                 "No petition was found for that number and email. Tell the visitor to check both, "
                 "and do not reveal anything about any petition."
             )
+        if "petitions" in info:
+            listing = [
+                f"#{p['petitionId']}: {p['subject'] or 'no subject yet'} - {p['status']} ({str(p['date'])[:10]})"
+                for p in info["petitions"]
+            ]
+            return "Petitions submitted with this email:\n" + "\n".join(listing)
         lines = [f"{h['date']}: {h['action']} {h['note']}".strip() for h in info["history"]]
         return f"Petition {info['petitionId']} is {info['status']}. Subject: {info['subject']}.\n" + "\n".join(lines)
 
@@ -138,7 +146,7 @@ class ChatToolbox:
                 coroutine=self.get_petition_status,
                 name="get_petition_status",
                 args_schema=StatusArgs,
-                description="Look up the status and history of a petition. Needs the petition number and the email it was submitted with.",
+                description="Look up petition status. Needs the email the petition was submitted with. With the petition number you get the full history; without it you get a list of all petitions for that email.",
             ),
             StructuredTool.from_function(
                 coroutine=self.save_visitor_details,
